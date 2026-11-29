@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Varastot</title>
+    <style>
+      body { max-width: 900px; margin: 2rem auto; padding: 0 1rem; font-family: sans-serif; color: #202124; }
+      h1, h2 { color: #174c3c; }
+      form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+      input, button { padding: .55rem; font: inherit; }
+      button { cursor: pointer; }
+      .varasto { border: 1px solid #ccd5d0; border-radius: .5rem; padding: 1rem; margin: 1rem 0; }
+      .viesti { padding: .75rem; background: #edf5ef; }
+      .viesti.virhe { background: #fff0ed; }
+      .toiminnot { display: flex; flex-wrap: wrap; gap: 1rem; }
+      .toiminnot form { margin-top: .75rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Varastot</h1>
+
+    {% for luokka, viesti in get_flashed_messages(with_categories=true) %}
+      <p class="viesti {{ luokka }}" role="status">{{ viesti }}</p>
+    {% endfor %}
+
+    <section aria-labelledby="uusi-varasto">
+      <h2 id="uusi-varasto">Luo varasto</h2>
+      <form action="{{ url_for('varasto.luo_varasto') }}" method="post">
+        <label for="nimi">Nimi</label>
+        <input id="nimi" name="nimi" required maxlength="100">
+        <label for="tilavuus">Tilavuus</label>
+        <input id="tilavuus" name="tilavuus" type="number" min="0.01" step="any" required>
+        <button type="submit">Luo varasto</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="varastolista">
+      <h2 id="varastolista">Varastojen saldo</h2>
+      {% if varastot %}
+        {% for varasto_id, tieto in varastot.items() %}
+          {% set varasto = tieto.varasto %}
+          <article class="varasto">
+            <h3>{{ tieto.nimi }}</h3>
+            <p>Saldo: {{ '%.2f'|format(varasto.saldo) }} / {{ '%.2f'|format(varasto.tilavuus) }}</p>
+            <p>Vapaata tilaa: {{ '%.2f'|format(varasto.paljonko_mahtuu()) }}</p>
+            <div class="toiminnot">
+              <form action="{{ url_for('varasto.lisaa_tavaraa', varasto_id=varasto_id) }}" method="post">
+                <label for="lisaa-{{ varasto_id }}">Lisää tavaraa</label>
+                <input id="lisaa-{{ varasto_id }}" name="maara" type="number" min="0.01" max="{{ varasto.paljonko_mahtuu() }}" step="any" required>
+                <button type="submit">Lisää</button>
+              </form>
+              <form action="{{ url_for('varasto.ota_tavaraa', varasto_id=varasto_id) }}" method="post">
+                <label for="ota-{{ varasto_id }}">Ota tavaraa</label>
+                <input id="ota-{{ varasto_id }}" name="maara" type="number" min="0.01" max="{{ varasto.saldo }}" step="any" required>
+                <button type="submit">Ota</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      {% else %}
+        <p>Varastoja ei ole vielä luotu.</p>
+      {% endif %}
+    </section>
+  </body>
+</html>
