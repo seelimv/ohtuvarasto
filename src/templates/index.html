@@ -4,18 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Varastot</title>
-    <style>
-      body { max-width: 900px; margin: 2rem auto; padding: 0 1rem; font-family: sans-serif; color: #202124; }
-      h1, h2 { color: #174c3c; }
-      form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-      input, button { padding: .55rem; font: inherit; }
-      button { cursor: pointer; }
-      .varasto { border: 1px solid #ccd5d0; border-radius: .5rem; padding: 1rem; margin: 1rem 0; }
-      .viesti { padding: .75rem; background: #edf5ef; }
-      .viesti.virhe { background: #fff0ed; }
-      .toiminnot { display: flex; flex-wrap: wrap; gap: 1rem; }
-      .toiminnot form { margin-top: .75rem; }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
   </head>
   <body>
     <h1>Varastot</h1>
